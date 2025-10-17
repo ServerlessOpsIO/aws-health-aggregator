@@ -1,0 +1,13 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: aws-health-aggregator
+  description: Aggregate AWS Health events in an organization
+  annotations:
+    github.com/project-slug: ServerlessOpsIO/aws-health-aggregator
+spec:
+  type: iac
+  lifecycle: production
+  owner: group:Developers
+  system: system:Infrastructure Services
