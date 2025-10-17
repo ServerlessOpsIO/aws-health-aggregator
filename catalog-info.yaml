@@ -9,5 +9,5 @@ metadata:
 spec:
   type: iac
   lifecycle: production
-  owner: group:Developers
-  system: system:Infrastructure Services
+  owner: group:developers
+  system: system:infrastructure-services
