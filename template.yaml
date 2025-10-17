@@ -23,4 +23,105 @@ Parameters:
     Type: String
     Description: "Name of GitHub Branch"
 
-Resources: {}
+  PublicEventLogging:
+    Type: String
+    Description: "Whether to log public health events to CloudWatch"
+    Default: DISABLED
+    AllowedValues:
+      - ENABLED
+      - DISABLED
+
+  OrgAccountsEventLogging:
+    Type: String
+    Description: "Whether to log org account health events to CloudWatch"
+    Default: DISABLED
+    AllowedValues:
+      - ENABLED
+      - DISABLED
+
+  LocalAccountEventLogging:
+    Type: String
+    Description: "Whether to log local account health events to CloudWatch"
+    Default: DISABLED
+    AllowedValues:
+      - ENABLED
+      - DISABLED
+
+
+Resources:
+  # Public health events
+  PublicHealthEventsLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub "/aws/events/${AWS::StackName}/public"
+      RetentionInDays: 5
+
+  PublicHealthEventsLogsRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: "Rule to log public health events to CloudWatch"
+      EventBusName: default
+      State: !Ref PublicEventLogging
+      EventPattern:
+        source:
+          - "aws.health"
+        eventScopeCode:
+          - "PUBLIC"
+      Targets:
+        - Arn: !GetAtt PublicHealthEventsLogGroup.Arn
+          Id: "PublicHealthEventsLogGroup"
+
+
+  # Org account health events
+  OrgAccountsHealthEventsLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub "/aws/events/${AWS::StackName}/org-accounts"
+      RetentionInDays: 5
+
+  OrgAccountsHealthEventsLogsRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: "Rule to log org account health events to CloudWatch"
+      EventBusName: default
+      State: !Ref OrgAccountsEventLogging
+      EventPattern:
+        source:
+          - "aws.health"
+        eventScopeCode:
+          - "ACCOUNT_SPECIFIC"
+      Targets:
+        - Arn: !GetAtt OrgAccountsHealthEventsLogGroup.Arn
+          Id: "OrgAccountsHealthEventsLogGroup"
+
+
+  # Local account health events
+  LocalAccountHealthEventsLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub "/aws/events/${AWS::StackName}/${AWS::AccountId}"
+      RetentionInDays: 5
+
+  LocalAccountHealthEventsLogsRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: "Rule to log local account health events to CloudWatch"
+      EventBusName: default
+      State: !Ref LocalAccountEventLogging
+      EventPattern:
+        source:
+          - "aws.health"
+        eventScopeCode:
+          - "ACCOUNT_SPECIFIC"
+        account:
+          - !Ref AWS::AccountId
+      Targets:
+        - Arn: !GetAtt LocalAccountHealthEventsLogGroup.Arn
+          Id: "LocalAccountHealthEventsLogGroup"
+
