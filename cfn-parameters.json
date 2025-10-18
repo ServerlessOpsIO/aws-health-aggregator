@@ -5,5 +5,7 @@
     "CodeBranch": $env.GITHUB_REF_SLUG_CS,
     "PublicEventLogging": "ENABLED",
     "OrgAccountsEventLogging": "ENABLED",
-    "LocalAccountsEventLogging": "ENABLED"
+    "LocalAccountsEventLogging": "ENABLED",
+    "SlackWorkspaceId": "T093R9B4NH0",
+    "SlackChannelId": "C09MCDN6NFK"
 }

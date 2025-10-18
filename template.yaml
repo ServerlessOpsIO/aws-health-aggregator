@@ -52,6 +52,14 @@ Parameters:
       - ENABLED
       - DISABLED
 
+  SlackWorkspaceId:
+    Type: String
+    Description: "Slack Workspace ID for AWS Chatbot"
+
+  SlackChannelId:
+    Type: String
+    Description: "Slack Channel ID to send notifications to"
+
 
 Resources:
   # Public health events
@@ -127,3 +135,60 @@ Resources:
         - Arn: !GetAtt LocalAccountHealthEventsLogGroup.Arn
           Id: "LocalAccountHealthEventsLogGroup"
 
+
+  # Chatbot
+  PublicHealthEventsSnsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${AWS::StackName}-${AWS::Region}-public"
+
+  PublicHealthEventsSnsPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics:
+        - !Ref PublicHealthEventsSnsTopic
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref PublicHealthEventsSnsTopic
+
+  PublicHealthEventsSnsRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: "Rule to send public health events to SNS"
+      EventBusName: default
+      State: ENABLED
+      EventPattern:
+        source: !Ref EventSource
+        eventScopeCode:
+          - "PUBLIC"
+      Targets:
+        - Arn: !GetAtt PublicHealthEventsSnsTopic.TopicArn
+          Id: "PublicHealthEventsSnsTopic"
+
+  PublicHealthChatBotIamRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${AWS::StackName}-PublicHealthChatBotIamRole"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: sns.amazonaws.com
+            Action: sts:AssumeRole
+
+  PublicHealthSlackChannelConfig:
+    Type: AWS::Chatbot::SlackChannelConfiguration
+    Properties:
+      ConfigurationName: !Sub "${AWS::StackName}-aws-health-public"
+      IamRoleArn: !GetAtt PublicHealthChatBotIamRole.Arn
+      LoggingLevel: ERROR
+      SlackChannelId: !Ref SlackChannelId
+      SlackWorkspaceId: !Ref SlackWorkspaceId
+      SnsTopicArns:
+        - !Ref  PublicHealthEventsSnsTopic
