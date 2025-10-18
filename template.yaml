@@ -23,6 +23,11 @@ Parameters:
     Type: String
     Description: "Name of GitHub Branch"
 
+  EventSource:
+    Type: CommaDelimitedList
+    Description: "Event source for AWS Health events"
+    Default: "aws.health"
+
   PublicEventLogging:
     Type: String
     Description: "Whether to log public health events to CloudWatch"
@@ -65,8 +70,7 @@ Resources:
       EventBusName: default
       State: !Ref PublicEventLogging
       EventPattern:
-        source:
-          - "aws.health"
+        source: !Ref EventSource
         eventScopeCode:
           - "PUBLIC"
       Targets:
@@ -90,8 +94,7 @@ Resources:
       EventBusName: default
       State: !Ref OrgAccountsEventLogging
       EventPattern:
-        source:
-          - "aws.health"
+        source: !Ref EventSource
         eventScopeCode:
           - "ACCOUNT_SPECIFIC"
       Targets:
@@ -115,8 +118,7 @@ Resources:
       EventBusName: default
       State: !Ref LocalAccountEventLogging
       EventPattern:
-        source:
-          - "aws.health"
+        source: !Ref EventSource
         eventScopeCode:
           - "ACCOUNT_SPECIFIC"
         account:
