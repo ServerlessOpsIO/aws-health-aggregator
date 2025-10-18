@@ -79,8 +79,9 @@ Resources:
       State: !Ref PublicEventLogging
       EventPattern:
         source: !Ref EventSource
-        eventScopeCode:
-          - "PUBLIC"
+        detail:
+          eventScopeCode:
+            - "PUBLIC"
       Targets:
         - Arn: !GetAtt PublicHealthEventsLogGroup.Arn
           Id: "PublicHealthEventsLogGroup"
@@ -103,8 +104,9 @@ Resources:
       State: !Ref OrgAccountsEventLogging
       EventPattern:
         source: !Ref EventSource
-        eventScopeCode:
-          - "ACCOUNT_SPECIFIC"
+        detail:
+          eventScopeCode:
+            - "ACCOUNT_SPECIFIC"
       Targets:
         - Arn: !GetAtt OrgAccountsHealthEventsLogGroup.Arn
           Id: "OrgAccountsHealthEventsLogGroup"
@@ -127,10 +129,11 @@ Resources:
       State: !Ref LocalAccountEventLogging
       EventPattern:
         source: !Ref EventSource
-        eventScopeCode:
-          - "ACCOUNT_SPECIFIC"
-        account:
-          - !Ref AWS::AccountId
+        detail:
+          eventScopeCode:
+            - "ACCOUNT_SPECIFIC"
+          affectedAccount:
+            - !Ref AWS::AccountId
       Targets:
         - Arn: !GetAtt LocalAccountHealthEventsLogGroup.Arn
           Id: "LocalAccountHealthEventsLogGroup"
@@ -164,8 +167,9 @@ Resources:
       State: ENABLED
       EventPattern:
         source: !Ref EventSource
-        eventScopeCode:
-          - "PUBLIC"
+        detail:
+          eventScopeCode:
+            - "PUBLIC"
       Targets:
         - Arn: !GetAtt PublicHealthEventsSnsTopic.TopicArn
           Id: "PublicHealthEventsSnsTopic"
